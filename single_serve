@@ -1,0 +1,6 @@
+#!/bin/bash -e
+[[ $TARGETFILE ]] || TARGETFILE=${1?missing file} exec ncat -e "$0" -kl "${2?missing port}"
+IFS=$' \r' read -t1 -rn100 request uri _; [[ $uri = / ]]
+length=$(wc -c < "$TARGETFILE") type=$(file --mime-type --mime-encoding -r -- "$TARGETFILE")
+printf '%s\r\n' 'HTTP/1.1 200 OK' "${type/"$TARGETFILE"/Content-Type}" "Content-Length: $length" ''
+[[ $request = GET ]] && cat -- "$TARGETFILE"
